@@ -28,7 +28,7 @@ The "Run As" user needs:
 - Read access to Contacts, so Scholaro can find the applicant
 - Permission to create files and to share them with a Contact
 
-Files that Scholaro uploads are owned by this user. Many institutions use a dedicated integration user rather than a staff member's account.
+Files that Scholaro uploads are owned by this user.
 
 Sandboxes are set up separately from production. An external client app, its "Run As" user and its Consumer Key and Secret in a sandbox do not carry over to production, so repeat these steps when you go live.
 
