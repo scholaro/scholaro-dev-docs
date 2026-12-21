@@ -21,12 +21,13 @@ These are listed separately from the `(data)` events on the Scholaro webhook pag
 | --- | --- | --- |
 | `gpa_report.created (pdf)` | A GPA report is created in Scholaro, or by a bulk import through SFTP or the Bulk API | Once per report |
 | `gpa_report.updated (pdf)` | A different grading scale is applied to the report, or the applicant name or report name is edited in the GPA Reports list | Every time |
-| `digital_evaluation.created (pdf)` | A digital evaluation is created | Once per evaluation |
+| `digital_evaluation.created (pdf)` | A digital evaluation is created in Scholaro, or by a bulk import through SFTP or the Bulk API | Once per evaluation |
 | `digital_evaluation.updated (pdf)` | A GPA report is linked to or unlinked from the evaluation, one of its custom fields is edited, or the applicant name or evaluation name is edited in the Evaluations list | Every time |
 
 - **Tick only the created event** to receive each report once, as it was when it was created. Later changes are not sent.
 - **Tick the updated event as well** to receive a new PDF after each change. The new PDF has the same file name as the earlier one, so your system should treat it as a replacement.
 - Editing grades or courses on a GPA report does not generate a new PDF.
+- The PDF of a digital evaluation that has a linked GPA report contains both. When a bulk import creates the two together, the GPA report's own created PDF isn't also sent if both `(pdf)` events are on the same endpoint. See [PDF delivery for bulk-imported reports](../bulk-import.md#webhook-events-sent-during-a-bulk-import).
 - A report created with the single-report [GPA Report API](../gpa-report-integration-guide.md) doesn't get a PDF at the moment it is created. Its created PDF is generated when the report is first opened in Scholaro Premium, or when you use **Find Missing Reports**.
 
 ## What you need to set up

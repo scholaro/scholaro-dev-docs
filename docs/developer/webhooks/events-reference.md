@@ -13,7 +13,7 @@ To set up an endpoint, see the [Webhooks Overview](overview.md). To check that a
 | `bulk_upload.completed` | Every file in a bulk upload has finished processing. |
 | `gpa_report.created (data)` and `(pdf)` | A GPA report is created, in Scholaro or through the GPA Report API. Sent once per report. |
 | `gpa_report.updated (data)` and `(pdf)` | A different grading scale is applied to the report, or the applicant name or report name is edited in the GPA Reports list. Sent every time. |
-| `digital_evaluation.created (data)` and `(pdf)` | A digital evaluation is created. Sent once per evaluation. |
+| `digital_evaluation.created (data)` and `(pdf)` | A digital evaluation is created, in Scholaro or by a [bulk import](../bulk-import.md#digital-evaluations-from-a-bulk-import). Sent once per evaluation. |
 | `digital_evaluation.updated (data)` and `(pdf)` | A GPA report is linked to or unlinked from the evaluation, one of its custom fields is edited, or the applicant name or evaluation name is edited in the Evaluations list. Sent every time. |
 
 The `(pdf)` events are not sent at that moment. The PDF is generated when the event occurs and delivered in the next scheduled run, twice a day. See [PDF Delivery Events](pdf-delivery-events.md#how-it-works).
@@ -192,7 +192,7 @@ GPA report and digital evaluation payloads include `integrity_score` and `integr
 | 66–75 | `elevated` |
 | 76–100 | `high` |
 
-Both fields are `null` when there is no result: the report was entered by hand or created through the GPA Report API, the check wasn't selected for the import, or the check couldn't be completed. **Treat `null` as "not checked", not as low risk.**
+Both fields are `null` when there is no result: the report was entered by hand, created through the GPA Report API or created by a bulk import, the check wasn't selected for the import, or the check couldn't be completed. **Treat `null` as "not checked", not as low risk.**
 
 The score indicates risk; it is not a verdict on whether a document is authentic. Use it to decide which documents need a closer review.
 
@@ -233,16 +233,17 @@ Has the same fields as `bulk_upload.started`, with `status` set to `Completed`, 
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `completed_items` | integer | Files that produced a report. |
+| `completed_items` | integer | Files that produced at least one report or evaluation. |
 | `failed_items` | integer | Files that failed. |
 | `completed_on` | string (date-time) | When processing finished. |
 | `items` | array | One entry per file. |
 | `items[].file_name` | string | Uploaded file name. |
 | `items[].status` | string | `Completed`, `Failed` or `Cancelled` |
-| `items[].report_ids` | array of integers | IDs of the GPA reports created from the file. |
-| `items[].error_message` | string | Why the file failed. Left out when it succeeded. |
+| `items[].report_ids` | array of integers | IDs of the GPA reports created from the file. Empty if the row created none. |
+| `items[].evaluation_ids` | array of integers | IDs of the digital evaluations created from the file. Empty for a row that creates GPA reports only. |
+| `items[].error_message` | string | Why the file failed, or what could not be created or linked for a file that completed. Left out when there is nothing to report. |
 
-`status` is `Completed` once every file has finished, even if some or all of them failed. Check `failed_items` and each item's `status`.
+`status` is `Completed` once every file has finished, even if some or all of them failed. Check `failed_items` and each item's `status`. A `Completed` item can also carry an `error_message` (see [A file completed with a message](../bulk-import.md#a-file-completed-with-a-message)).
 
 If an SFTP upload is rejected before processing starts (for example, because a file named in `manifest.csv` is missing), `bulk_upload.completed` is sent with `status` set to `Failed`, and no `bulk_upload.started` is sent before it. Every item is `Failed`, and its `error_message` says why the upload was rejected. If `manifest.csv` couldn't be read, there is a single item with `file_name` set to `manifest.csv`. See [Bulk Import troubleshooting](../bulk-import.md#the-batch-was-rejected) for each message.
 
@@ -259,8 +260,8 @@ If an SFTP upload is rejected before processing starts (for example, because a f
     "created_on": "2026-04-23T15:11:34.09",
     "completed_on": "2026-04-23T15:14:02.5139876Z",
     "items": [
-      { "file_name": "transcript-1.pdf", "status": "Completed", "report_ids": [192904] },
-      { "file_name": "transcript-2.pdf", "status": "Failed", "report_ids": [], "error_message": "The document could not be read." }
+      { "file_name": "transcript-1.pdf", "status": "Completed", "report_ids": [192904], "evaluation_ids": [113945] },
+      { "file_name": "transcript-2.pdf", "status": "Failed", "report_ids": [], "evaluation_ids": [], "error_message": "The document could not be read." }
     ]
   }
 }
