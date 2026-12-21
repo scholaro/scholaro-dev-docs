@@ -136,12 +136,12 @@ Requirements:
 
 ### manifest.csv format
 
-Each row represents one report.
+Each row represents one transcript file. A row creates a GPA report unless its `report_type` says otherwise (see [Report types](#report-types)).
 
 ```csv
-file_name,country,applicant_name,report_name,date_of_birth,custom_field_1,custom_field_2,custom_field_3
-brazil-transcript.pdf,Brazil,Jane Smith,Fall 2024 Report,01/15/1995,Field1,Field2,Field3
-india-transcript.pdf,India,John Doe,Spring 2024 Report,,,,
+file_name,country,applicant_name,report_name,date_of_birth,custom_field_1,custom_field_2,custom_field_3,report_type,evaluation_name
+brazil-transcript.pdf,Brazil,Jane Smith,Fall 2024 Report,01/15/1995,Field1,Field2,Field3,,
+india-transcript.pdf,India,John Doe,Spring 2024 Report,,,,,de_with_gpa,
 ```
 
 ### Fields
@@ -151,11 +151,32 @@ india-transcript.pdf,India,John Doe,Spring 2024 Report,,,,
 | `file_name` | Yes | Name of transcript file in ZIP |
 | `country` | Yes | Country for GPA conversion. Must match the country name used in Scholaro exactly, for example `India` |
 | `applicant_name` | No | Extracted automatically if empty |
-| `report_name` | No | Custom report name |
+| `report_name` | No | Name of the GPA report. If empty, the report is named `GPA Report` |
 | `date_of_birth` | No | If enabled. Use the `YYYY-MM-DD` format |
 | `custom_field_1` | No | Optional field. Used only if custom fields are enabled for your organization |
 | `custom_field_2` | No | Optional field. Used only if custom fields are enabled for your organization |
 | `custom_field_3` | No | Optional field. Used only if custom fields are enabled for your organization |
+| `report_type` | No | What the row creates: `gpa`, `de` or `de_with_gpa`. If empty, a GPA report. See [Report types](#report-types) |
+| `evaluation_name` | No | Name of the Digital Evaluation, for rows that create one. If empty, the evaluation is named `Equivalency Report` |
+
+### Report types
+
+The optional `report_type` column chooses what a row creates from its file. It works the same for the Bulk API, SFTP and the **Bulk Import** window in Scholaro Premium.
+
+| `report_type` | Creates |
+| --- | --- |
+| empty, or `gpa` | A GPA report |
+| `de` | A Digital Evaluation |
+| `de_with_gpa` | A GPA report and a Digital Evaluation, linked to each other |
+
+- A manifest without the column creates GPA reports only, as before.
+- Values are not case-sensitive. `de-with-gpa` and `de with gpa` are also accepted.
+- Any other value rejects the whole upload, and nothing is created.
+- `de` and `de_with_gpa` need Digital Evaluations to be enabled for your organization. If they aren't, the whole upload is rejected.
+- `applicant_name`, `country` and the custom fields apply to both the report and the evaluation.
+- Only rows that create a GPA report count toward your subscription's report limit.
+
+For how the evaluation is created and linked, and what happens when it can't be, see [Digital Evaluations from a bulk import](bulk-import.md#digital-evaluations-from-a-bulk-import).
 
 ### CSV formatting rules
 
@@ -197,7 +218,7 @@ curl -X POST https://www.scholaro.com/appAPI/api/gpa-report/bulk \
 
 | Status | Description |
 | --- | --- |
-| `400` | Invalid request, missing ZIP, manifest, files, or limits exceeded |
+| `400` | Invalid request, missing ZIP, manifest, files, an unrecognized `report_type`, or limits exceeded |
 | `401` | Unauthorized, invalid API key |
 
 ## Batch Status
@@ -223,12 +244,15 @@ GET https://www.scholaro.com/appAPI/api/gpa-report/bulk/{batch_id}
     {
       "file_name": "brazil-transcript.pdf",
       "status": "Completed",
-      "report_id": 737271,
+      "report_ids": [737271],
+      "evaluation_ids": [113945],
       "error_message": null
     }
   ]
 }
 ```
+
+`report_ids` lists the GPA reports the file created and `evaluation_ids` the Digital Evaluations. Either can be empty. An item can be `Completed` and still have an `error_message`, when part of what the row asked for could not be created (see [A file completed with a message](bulk-import.md#a-file-completed-with-a-message)).
 
 ### Status values
 
@@ -248,7 +272,7 @@ Item status values:
 - `Cancelled`
 
 !!! note
-    `Completed` means every file has finished processing, not that every file succeeded. Check `failed_items` and each item's `error_message`. For what each message means, see [Bulk Import troubleshooting](bulk-import.md#troubleshooting).
+    `Completed` means every file has finished processing, not that every file succeeded. Check `failed_items` and each item's `error_message`, including on `Completed` items. For what each message means, see [Bulk Import troubleshooting](bulk-import.md#troubleshooting).
 
 ## SFTP Upload
 

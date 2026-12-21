@@ -188,6 +188,8 @@ Click **Remap** and configure the following field mappings:
 - `type` -> **Material > Material Code**
 - `Filename` -> **Material > Material Filename**
 
+`first` and `last` come from the applicant name on the report. A name written as `Last, First`, for example in the `applicant_name` column of a bulk import, is read that way round. Any other name is split at its first space.
+
 Example field mappings screen:
 
 ![Field mappings](../images/slate/field-mappings.png)
