@@ -1,3 +1,49 @@
+/* Scholaro Design System V2 (2027 rebrand). Header and link colors follow the
+   site navbar: Neutral 25 header, Neutral 900 text, Indigo for links and focus. */
+:root {
+  --scholaro-neutral-25: #FAFAFB;
+  --scholaro-neutral-900: #0F0F0F;
+  --scholaro-indigo-300: #A39BF2;
+  --scholaro-indigo-600: #5246D8;
+  --scholaro-indigo-700: #3B2FC9;
+  --scholaro-indigo-900: #0F1736;
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: var(--scholaro-neutral-25);
+  --md-primary-fg-color--light: var(--scholaro-neutral-25);
+  --md-primary-fg-color--dark: var(--scholaro-neutral-25);
+  --md-primary-bg-color: var(--scholaro-neutral-900);
+  --md-primary-bg-color--light: #505055;
+  --md-accent-fg-color: var(--scholaro-indigo-600);
+  --md-typeset-a-color: var(--scholaro-indigo-700);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: var(--scholaro-indigo-900);
+  --md-primary-fg-color--light: var(--scholaro-indigo-900);
+  --md-primary-fg-color--dark: var(--scholaro-indigo-900);
+  --md-primary-bg-color: #FFFFFF;
+  --md-primary-bg-color--light: #FFFFFFB3;
+  --md-accent-fg-color: var(--scholaro-indigo-300);
+  --md-typeset-a-color: var(--scholaro-indigo-300);
+}
+
+/* The light header needs a light search field; Material's default is a dark tint. */
+@media screen and (min-width: 60em) {
+  [data-md-color-scheme="default"] .md-search__form {
+    background-color: #0F0F0F0F;
+  }
+
+  [data-md-color-scheme="default"] .md-search__form:hover {
+    background-color: #0F0F0F1F;
+  }
+}
+
+/* The indigo mark is too dark for the navy header, so dark mode draws it lighter. */
+[data-md-color-scheme="slate"] .md-logo img {
+  content: url("../assets/logo-dark.svg");
+}
 .hero-card {
   padding: 1rem 1.25rem;
   border: 1px solid var(--md-default-fg-color--lightest);
